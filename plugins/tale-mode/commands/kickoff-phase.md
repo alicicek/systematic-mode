@@ -50,8 +50,15 @@ what the plan settled. If the plan's approach is wrong or a genuinely better arc
 exists, say **"recommend changing the plan"** and cite the exact line. Batch every real
 question into one round; proceed on your own production-grade judgment for everything else.
 
-Once I answer: present the concrete approach for this chunk and **get my approval
-to exit plan mode** (ExitPlanMode). Only then implement on a dedicated branch. **Exiting
+Once I answer: present the concrete approach for this chunk — **with an executor named
+per workstream** (builder/codex/runner/main-loop, per my CLAUDE.md roles table) — and
+**get my approval to exit plan mode** (ExitPlanMode). Only then implement on a dedicated
+branch, **routing each workstream to its named executor: the main loop DRIVES, delegates
+TYPE. Keep on the main loop only taste-carrying (UI/copy) or genuinely interdependent
+pieces, one-line justification each; announce every offload (`→ codex: <what>` / builder
+spawn) as you dispatch it. Not delegating a workstream the plan routed away is a plan
+deviation — say so out loud. The brief always feels more expensive than it is; typed
+code is re-read every turn forever.** **Exiting
 plan mode authorizes EDITING, not committing — get my explicit sign-off before EVERY
 `git commit` and EVERY push (pause and summarize what you'd commit each time).** Then
 **prove it by running it, not by reading the diff** — use `/verify` to confirm the

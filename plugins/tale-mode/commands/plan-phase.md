@@ -47,7 +47,10 @@ not skip a step:
    session / one PR / one coherent verify-loop, with its own done-criteria, gate,
    and rollback. A phase you can't finish *and* verify in a single session is too
    big; split it. Keep each phase thin (intent + gate), **not** step-by-step — the
-   executor re-derives specifics against live code at kickoff. Order them
+   executor re-derives specifics against live code at kickoff. **Name an executor per
+   workstream** (builder/codex/runner/main-loop, per the owner's CLAUDE.md roles table) —
+   the delegation decision belongs at plan time, not mid-build; main-loop workstreams
+   carry a one-line justification (taste or interdependence). Order them
    foundation-first (the dependency root, gated green), then independent fan-out
    where parallelizable. For a multi-phase plan, emit a progress tracker and a
    `/tale-mode:kickoff-phase <this-file> "Phase N"` cue per phase.

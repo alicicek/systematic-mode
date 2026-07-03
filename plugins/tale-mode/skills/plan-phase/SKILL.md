@@ -53,7 +53,10 @@ Plan the user's task at a high bar. Do not skip a step:
 6. **Decompose & sequence — size to sessions.** If the task is larger than one sitting, split it
    into independently-shippable phases — each sized to one session / one PR / one coherent
    verify-loop, with its own done-criteria, gate, and rollback. Keep each phase thin (intent +
-   gate), not step-by-step — the executor re-derives specifics against live code at kickoff. Order
+   gate), not step-by-step — the executor re-derives specifics against live code at kickoff. **Name
+   an executor per workstream** (builder/codex/runner/main-loop, per the owner's roles table) — the
+   delegation decision belongs at plan time, not mid-build; main-loop workstreams carry a one-line
+   justification (taste or interdependence). Order
    foundation-first, then independent fan-out. Emit a progress tracker and a per-phase **kickoff
    cue** so the plan self-documents how to start each phase: on Claude Code
    `/tale-mode:kickoff-phase <this-file> "Phase N"`; on Codex, invoke the `kickoff-phase` skill (from

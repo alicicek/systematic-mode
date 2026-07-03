@@ -59,8 +59,14 @@ budget and regresses nothing — don't ask, just log it.** Don't re-decide what 
 the plan's approach is wrong, say **"recommend changing the plan"** and cite the exact line. Batch
 every real question into one round.
 
-Once the user answers: present the concrete approach and **get approval to start editing** (exit plan
-mode). Only then implement, on a dedicated branch. **Approval authorizes EDITING, not committing — get
+Once the user answers: present the concrete approach — **with an executor named per workstream**
+(builder/codex/runner/main-loop, per the owner's CLAUDE.md roles table) — and **get approval to start
+editing** (exit plan mode). Only then implement, on a dedicated branch, **routing each workstream to
+its named executor: the main loop DRIVES, delegates TYPE. Keep on the main loop only taste-carrying
+(UI/copy) or genuinely interdependent pieces, one-line justification each; announce every offload as
+you dispatch it. Not delegating a workstream the plan routed away is a plan deviation — say so out
+loud. The brief always feels more expensive than it is; typed code is re-read every turn forever.**
+**Approval authorizes EDITING, not committing — get
 explicit sign-off before EVERY commit and EVERY push** (pause and summarize what you'd commit each
 time).
 
