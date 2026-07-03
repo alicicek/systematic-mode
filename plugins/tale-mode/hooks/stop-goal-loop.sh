@@ -105,6 +105,27 @@ else
   GOAL_FILE="$ROOT/.claude/active-goal.json"
 fi
 
+# needs_user notifier — pure side-effect, MUST NOT affect the decision. When a loop pauses
+# on `needs_user`, fire the USER's opt-in notifier (env TALE_NOTIFY_CMD, else the executable
+# ~/.claude/tale-mode-notify — user-home, so a malicious repo can't plant it) with the ask
+# text as $1. Fires ONCE per distinct ask: `nu_notified` on the state file records the last
+# ask pinged (same tmp-file write pattern as trust_notified); only a CHANGED ask re-fires —
+# clearing needs_user alone does not. Fail-open + silent everywhere: no notifier / unreadable state /
+# failed jq write / notifier crash — the pause itself never depends on this. The notifier is
+# backgrounded in a detached subshell so a hung command can't stall turn-end.
+_notify_user() { # $1 = state file (phase marker or goal-file), $2 = ask text
+  local f="$1" ask="$2" cmd prev
+  cmd="${TALE_NOTIFY_CMD:-${HOME:-}/.claude/tale-mode-notify}"
+  [ -n "$ask" ] || return 0
+  [ -x "$cmd" ] || return 0
+  prev=$(jq -r '.nu_notified // ""' "$f" 2>/dev/null || true)
+  [ "$prev" = "$ask" ] && return 0
+  { jq --arg a "$ask" '.nu_notified=$a' "$f" > "$f.nn" 2>/dev/null \
+      && mv "$f.nn" "$f" 2>/dev/null; } || rm -f "$f.nn" 2>/dev/null
+  ( "$cmd" "$ask" </dev/null >/dev/null 2>&1 & ) 2>/dev/null || true
+  return 0
+}
+
 # ============================================================================
 # Phase C — committed-config phase auto-arm (gated). This ENTIRE block is skipped unless a
 # session-scoped phase marker exists, so a normal turn's decision path is byte-identical to v1
@@ -204,7 +225,7 @@ if [ -n "$PHASE_FILE" ] && [ -f "$PHASE_FILE" ] && command -v jq >/dev/null 2>&1
         # needs_user pause (D1 / Invariant 2): allow THIS stop so the agent can ask the human, but
         # KEEP the marker + gates (re-checked next turn). The agent clears needs_user to resume.
         PNU=$(jq -r '.needs_user // ""' "$PHASE_FILE" 2>/dev/null || true)
-        if [ -n "$PNU" ] && [ "$PNU" != "null" ]; then exit 0; fi
+        if [ -n "$PNU" ] && [ "$PNU" != "null" ]; then _notify_user "$PHASE_FILE" "$PNU"; exit 0; fi
 
         # Hard ceiling -> give up cleanly: disarm the phase (delete marker) and tell the user.
         PR=$(jq -r '.rounds // 0'        "$PHASE_FILE" 2>/dev/null || echo 0)
@@ -328,7 +349,7 @@ fi
 # hold, a dashboard only the user sees, an interactive login, an outward-facing action).
 # Allow the turn to end so it can ASK. The agent clears needs_user (-> null) next turn to
 # resume the loop. Without this, a still-failing check would trap it from ever pausing.
-if [ -n "$NEEDS_USER" ] && [ "$NEEDS_USER" != "null" ]; then exit 0; fi
+if [ -n "$NEEDS_USER" ] && [ "$NEEDS_USER" != "null" ]; then _notify_user "$GOAL_FILE" "$NEEDS_USER"; exit 0; fi
 
 # Hard ceiling -> give up cleanly. The agent can re-arm if it judges it worthwhile.
 if [ "$ROUNDS" -ge "$MAX" ]; then

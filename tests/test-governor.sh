@@ -102,7 +102,7 @@ ok "emits a systemMessage"               'printf "%s" "$OUT" | jq -e ".systemMes
 ok "message carries the finding"         'printf "%s" "$OUT" | jq -r ".systemMessage" | grep -q "deploy-only"'
 ok "NEVER a decision (advisory only)"    '! printf "%s" "$OUT" | jq -e ".decision" >/dev/null 2>&1'
 ok "spawned with -p"                     'grep -q -- "-p" "$SLOG/cc-argv.txt"'
-ok "pinned model claude-sonnet-4-6"      'grep -q -- "--model claude-sonnet-4-6" "$SLOG/cc-argv.txt"'
+ok "pinned model sonnet"      'grep -q -- "--model sonnet" "$SLOG/cc-argv.txt"'
 ok "read-only tool set (Read Grep Glob)" 'grep -q -- "--tools Read Grep Glob" "$SLOG/cc-argv.txt"'
 ok "MCP stripped (--strict-mcp-config)"  'grep -q -- "--strict-mcp-config" "$SLOG/cc-argv.txt"'
 ok "prompt arrived on stdin"             'grep -q "FAILED the same goal" "$SLOG/cc-stdin.txt"'

@@ -12,7 +12,7 @@
 #   turn-end just to discover "nothing is stuck" — the model call WAS the check. v2 inverts it:
 #   this bash gate answers "stuck?" in milliseconds for free, and a model is spawned only at the
 #   two-strike moment, once per goal. Idle cost: zero tokens. Escalation binary per host:
-#     Claude Code -> `claude -p` pinned to claude-sonnet-4-6 by default, --tools restricted to Read/Grep/Glob
+#     Claude Code -> `claude -p` pinned to sonnet by default, --tools restricted to Read/Grep/Glob
 #     Codex       -> `codex exec --sandbox read-only --ephemeral`  (OS-enforced read-only)
 #   Both draw from the user's own subscription/plan for that host.
 #
@@ -40,7 +40,7 @@
 #
 # KNOBS  TALE_GOVERNOR=0 (kill switch, both hosts)
 #        TALE_CODEX_GOVERNOR=0 (legacy v1 switch — kills the CODEX side only, as in v1)
-#        TALE_GOVERNOR_MODEL (CC reviewer model, default claude-sonnet-4-6)
+#        TALE_GOVERNOR_MODEL (CC reviewer model, default sonnet)
 #        TALE_GOVERNOR_TIMEOUT (seconds, default 90; the hooks.json 120s cap is the belt)
 set -uo pipefail
 
@@ -107,9 +107,12 @@ if [ "$HOST" = cc ]; then
   # --tools restricts the BUILT-IN set to three non-executing tools; --strict-mcp-config with no
   # --mcp-config strips ALL MCP servers from the child, so no external/write-capable tool is even
   # offered (without it, MCP tools appear but sit behind the headless permission-deny default).
+  # --bare deliberately NOT pinned (verified live 2026-07-03): it breaks subscription auth in
+  # the child ("Not logged in"), and no --no-bare exists yet. The headless doc says --bare will
+  # become the -p default later — when it flips, re-verify this call authenticates and behaves.
   FINDING=$(cd "$ROOT" 2>/dev/null && printf '%s' "$PROMPT" \
     | TALE_GOVERNOR_ACTIVE=1 $TO claude -p \
-        --model "${TALE_GOVERNOR_MODEL:-claude-sonnet-4-6}" \
+        --model "${TALE_GOVERNOR_MODEL:-sonnet}" \
         --strict-mcp-config \
         --tools Read Grep Glob 2>/dev/null || true)
 else

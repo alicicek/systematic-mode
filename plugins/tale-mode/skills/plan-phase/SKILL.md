@@ -16,6 +16,12 @@ description: Plan a large, multi-phase feature to a high bar — verify against 
 
 Plan the user's task at a high bar. Do not skip a step:
 
+0. **Open with a grill (only when the brief leaves real gaps).** Before designing, close the
+   owner-shaped gaps interview-style: outcome-first questions (the owner decides outcomes; the
+   machine owns mechanisms), ONE at a time, each with a recommended answer; challenge vague answers
+   ("fast" = what latency?). Never ask what the code or live docs can answer — that's §1's job. A
+   settled brief skips this step.
+
 1. **Verify, don't trust.** Spawn a read-only sub-agent (Claude Code: an Explore agent; Codex: a
    sub-agent) to read the relevant code and sources; confirm every claim you'll rely on; cite
    `file:line`. Correct any stale assumption explicitly ("the brief says X; the code shows Y at
@@ -60,7 +66,10 @@ Plan the user's task at a high bar. Do not skip a step:
    the PR (Claude Code: `/code-review` + `/security-review`; Codex: a free fresh-context sub-agent
    review + the `codex-security` skills). A cross-model metered reviewer (Greptile / CodeRabbit) is
    owner-triggered — surface it, never auto-run it. Flag any check blocked on not-yet-provisioned
-   services as a deferral the kickoff carries.
+   services as a deferral the kickoff carries. **Every phase's gate list ends with ONE end-to-end
+   proof** — a single runnable check that the phase's work is connected through the whole system,
+   not just unit-green. Fail-case test each gate at plan time — inject exactly what it should catch
+   and confirm it goes red; a green gate can bless a bug, and a gate that can't fail isn't a gate.
 
 8. **Rollback + out-of-scope + known-untestable.** Name them.
 

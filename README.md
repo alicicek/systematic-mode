@@ -212,7 +212,7 @@ plugin; there's nothing to wire up.
   turn-end, and exactly when a goal first fails twice — the two-strike moment — it spawns **one**
   read-only, fresh-context reviewer that reads the plan and code with an adversarial frame and
   names the thing Layer 1 can't see: an unverified foundation, a violated constraint from the
-  plan, or a band-aid. On Claude Code the reviewer is `claude -p` pinned to `claude-sonnet-4-6` (override via `TALE_GOVERNOR_MODEL`) and
+  plan, or a band-aid. On Claude Code the reviewer is `claude -p` pinned to `sonnet` (override via `TALE_GOVERNOR_MODEL`) and
   restricted to read-only tools; on Codex it's an OS-sandboxed `codex exec --sandbox read-only`
   ([how both were verified live](docs/codex-governor-spike.md)). It only *advises* — it never
   blocks; Layer 1 owns the decision. Install it if you want it:
@@ -250,6 +250,13 @@ just a belt.
 the loop disarms cleanly after N *consecutive* rounds that fail with a byte-identical signature
 (same command, exit code, and output tail) — an unchanged failure means the loop is anchored, and
 more rounds of the same are waste. A changing failure resets the streak (that's a loop doing work).
+
+**Optional needs_user notifier.** Off by default. When a loop pauses on `needs_user`, the hook
+fires the user's opt-in notifier — `TALE_NOTIFY_CMD`, or an executable `~/.claude/tale-mode-notify`
+(user-home, so a malicious repo can't plant one) — with the ask text as `$1`, once per distinct
+ask, backgrounded and fail-open: a missing, crashing, or slow notifier never affects the pause
+itself. Wire it to anything that reaches you — an `ntfy` wrist ping, a phone-call bridge, a
+Slack webhook.
 
 **Cross-platform (Claude Code + Codex).** The skill and the autonomous loop both run on OpenAI
 Codex, which loads Claude-format plugins. Two things differ there. Codex has no user slash

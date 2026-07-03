@@ -8,6 +8,7 @@ set -uo pipefail
 HOOK="$(cd "$(dirname "$0")/../plugins/tale-mode/hooks" && pwd)/stop-goal-loop.sh"
 PASS=0; FAIL=0; WORK=""
 SID="s1testsession"   # a fixed, valid session id -> the scoped goal-file path the hook now uses
+export TALE_NOTIFY_CMD=/usr/bin/true   # inert: a needs_user pause must NEVER fire the developer's real ~/.claude/tale-mode-notify from tests
 
 newwork() { WORK=$(mktemp -d); mkdir -p "$WORK/.claude"; }
 gf()      { echo "$WORK/.claude/active-goal.$SID.json"; }   # where the goal lives after the hook adopts it
@@ -473,6 +474,66 @@ ok "silent (no block in the governor's child)" '[ -z "$OUT" ]'
 # (never moved to the scoped path, check never ran, rounds still 0).
 ok "goal-file left unclaimed at the legacy path" '[ -f "$WORK/.claude/active-goal.json" ] && [ ! -f "$(gf)" ]'
 ok "rounds still 0 (check never ran)" '[ "$(jq -r .rounds "$WORK/.claude/active-goal.json")" = "0" ]'
+
+# ---------------------------------------------------------------------------
+# needs_user notifier (_notify_user): opt-in, once-per-distinct-ask, fail-open.
+# TALE_NOTIFY_CMD is exported inert (/usr/bin/true) at the top of this file so no other
+# test can fire a real notifier; these cases override it per-run with a stub.
+# ---------------------------------------------------------------------------
+nstub() { # $1 = stub kind: log (append ask to $NLOG) | fail (exit 1) | slow (sleep 5 then log)
+  NDIR=$(mktemp -d); NLOG="$NDIR/fired.log"; NSTUB="$NDIR/notify.sh"
+  case "$1" in
+    log)  printf '#!/bin/sh\nprintf "%%s\\n" "$1" >> "%s"\n' "$NLOG" > "$NSTUB" ;;
+    fail) printf '#!/bin/sh\nexit 1\n' > "$NSTUB" ;;
+    slow) printf '#!/bin/sh\nsleep 5\nprintf "%%s\\n" "$1" >> "%s"\n' "$NLOG" > "$NSTUB" ;;
+  esac
+  chmod +x "$NSTUB"
+}
+nrun() { OUT=$(printf '{"session_id":"%s","cwd":"%s","stop_hook_active":false,"hook_event_name":"Stop"}' "$SID" "$WORK" \
+          | CLAUDE_PROJECT_DIR="$WORK" TALE_NOTIFY_CMD="$NSTUB" bash "$HOOK"); RC=$?; }
+
+echo "N1) needs_user pause fires the notifier ONCE with the ask text (goal-file path)"
+newwork; nstub log; arm '{"goal":"g","check":"false","rounds":1,"max_rounds":25,"needs_user":"need the API key"}'; nrun; sleep 1
+ok "exit 0"                    '[ "$RC" -eq 0 ]'
+ok "notifier fired with ask"   '[ "$(cat "$NLOG" 2>/dev/null)" = "need the API key" ]'
+ok "nu_notified recorded"      '[ "$(jq -r .nu_notified "$(gf)")" = "need the API key" ]'
+ok "needs_user untouched"      '[ "$(jq -r .needs_user "$(gf)")" = "need the API key" ]'
+
+echo "N2) same ask again -> dedup: notifier NOT re-fired"
+nrun; sleep 1
+ok "exit 0"                    '[ "$RC" -eq 0 ]'
+ok "still exactly one fire"    '[ "$(wc -l < "$NLOG" | tr -d " ")" = "1" ]'
+
+echo "N3) CHANGED ask -> fires again with the new text"
+jq '.needs_user="now need the OTHER key"' "$(gf)" > "$(gf).t" && mv "$(gf).t" "$(gf)"
+nrun; sleep 1
+ok "two fires total"           '[ "$(wc -l < "$NLOG" | tr -d " ")" = "2" ]'
+ok "second fire has new ask"   'tail -n1 "$NLOG" | grep -q "OTHER key"'
+
+echo "N4) notifier crashes (exit 1) -> fail-open: pause still clean, no block"
+newwork; nstub fail; arm '{"goal":"g","check":"false","rounds":1,"max_rounds":25,"needs_user":"ask"}'; nrun
+ok "exit 0"                    '[ "$RC" -eq 0 ]'
+ok "NOT blocking"              '! printf "%s" "$OUT" | jq -e ".decision==\"block\"" >/dev/null 2>&1'
+ok "goal kept"                 '[ -f "$(gf)" ]'
+
+echo "N5) notifier path MISSING -> fail-open: no fire, no crash, pause intact"
+newwork; NSTUB="/nonexistent/notify"; arm '{"goal":"g","check":"false","rounds":1,"max_rounds":25,"needs_user":"ask"}'; nrun
+ok "exit 0"                    '[ "$RC" -eq 0 ]'
+ok "goal kept"                 '[ -f "$(gf)" ]'
+
+echo "N6) slow notifier does NOT stall turn-end (backgrounded, detached)"
+newwork; nstub slow; arm '{"goal":"g","check":"false","rounds":1,"max_rounds":25,"needs_user":"ask"}'; T0=$SECONDS; nrun; T1=$SECONDS
+ok "exit 0"                    '[ "$RC" -eq 0 ]'
+ok "returned in <3s"           '[ $((T1-T0)) -lt 3 ]'
+
+echo "N7) phase-marker path fires too (committed-config pause)"
+cwork; nstub log; cmark 0 50 '"need a secret only you have"'; ccfg '{"gates":["false"]}'; ctrust; cdirty
+OUT=$(printf '{"session_id":"%s","cwd":"%s","stop_hook_active":false,"hook_event_name":"Stop"}' "$CSID" "$WORK" \
+  | CLAUDE_PROJECT_DIR="$WORK" TALE_TRUST_STORE="$CTRUST" TALE_NOTIFY_CMD="$NSTUB" bash "$HOOK" 2>"$CERR"); RC=$?
+sleep 1
+ok "exit 0 (paused)"           '[ "$RC" -eq 0 ]'
+ok "notifier fired with ask"   '[ "$(cat "$NLOG" 2>/dev/null)" = "need a secret only you have" ]'
+ok "nu_notified on marker"     '[ "$(jq -r .nu_notified "$(pf)")" = "need a secret only you have" ]'
 
 echo
 echo "RESULT: $PASS passed, $FAIL failed"

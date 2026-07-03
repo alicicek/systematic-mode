@@ -57,22 +57,8 @@ plan mode authorizes EDITING, not committing — get my explicit sign-off before
 **prove it by running it, not by reading the diff** — use `/verify` to confirm the
 chunk behaves as intended and `/run` to boot and drive the live app, whenever the
 change is actually runnable (pick what fits: pure logic → `/verify` against a test;
-UI/API → `/run` + a real browser/curl pass). Self-critique; run the project's
-required `/code-review` on the diff plus `/security-review` for anything touching
-auth/money/secrets/storage (effort/scope per the project's CLAUDE.md). **These are
-bundled Claude Code skills — invoke them via the Skill tool (`/code-review
-<base>...<branch>` reviews the local diff, no PR needed); actually run them, don't
-substitute a hand-rolled review.** **Run the review fan-out lean:** route a large
-finder/reviewer set through a Workflow (or have each agent return a terse verdict), keep
-raw logs / JSON / PR-comment dumps OUT of your context — extract the finding first — and
-batch independent calls into one round-trip; a hand-spawned fan-out that reports long
-findings back into the window is the dominant context cost of a review session. **Then close
-the review loop — never ship the fix delta unreviewed:** run tale-mode §5's
-*fresh-eyes* pass (a clean-context sub-agent — the `plan-reviewer` agent for
-high-stakes — or a `/clear`'d self-review, given only the diff + spec, framed as a
-hostile senior reviewing a junior's PR, running the §5 blind-spot checklist), fix
-every P0/P1, **re-review the post-fix delta in a fresh frame**, repeat until a fresh
-pass finds no P0/P1.
+UI/API → `/run` + a real browser/curl pass). Review per the owner's CLAUDE.md review
+ladder — default ONE fresh-eyes pass; the full battery only for dangerous diffs.
 
 Then, **only on my go-ahead, open the PR** — opening or pushing a PR triggers CI and can
 trigger metered reviewers, so never open or push without my sign-off. A cross-model review
@@ -87,10 +73,8 @@ re-trigger) and batch fixes into a single push. Gate on the clean reviews, not g
 cap the rounds. You can't start `/goal` (it's a user command); when an enforced backstop is
 worth it, surface it — I can wrap the session in `/goal: the fresh-context adversarial review
 reports zero P0/P1 (verdict pasted) and every finding addressed.` Before
-declaring done, **emit a DONE/MISSING table** for the gate (one row each: `/verify`,
-`/run`, `/code-review`, `/security-review`, fresh-eyes review, cross-model review
-(owner-triggered — mark N/A if I didn't run it), plan progress updated) so a skip shows as
-a MISSING cell, not a silent omission. **If a
+declaring done, emit a short DONE/MISSING line-up only for the checks the review ladder
+actually required. **If a
 behavioral check can't run yet (needs external provisioning), don't skip it silently —
 record it as a named, owned deferral in the plan's progress and treat the chunk as
 not-done until discharged.** Merge only on my go-ahead. When done, update the plan

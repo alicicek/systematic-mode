@@ -9,6 +9,12 @@ over shell, keep shell recon to plain single-purpose read-only commands (simple
 and route loop-heavy sweeps through read-only sub-agents. Do
 not skip a step:
 
+0. **Open with a grill (only when the brief leaves real gaps).** Before designing, close
+   the owner-shaped gaps interview-style: outcome-first questions (the owner decides
+   outcomes; the machine owns mechanisms), ONE at a time, each with a recommended answer;
+   challenge vague answers ("fast" = what latency?). Never ask what the code or live docs
+   can answer — that's §1's job. A settled brief skips this step.
+
 1. **Verify, don't trust.** Launch a read-only/Explore agent to read the relevant
    code and sources; confirm every claim you'll rely on; cite file:line. Correct
    any stale assumption explicitly ("the brief says X; the code shows Y at
@@ -51,6 +57,11 @@ not skip a step:
    anything user-facing) and — for phases touching auth/data/money/security/storage —
    the `/code-review` + `/security-review` the executor runs before the PR; flag any
    check blocked on not-yet-provisioned services as a deferral the kickoff carries.
+   **Every phase's gate list ends with ONE end-to-end proof** — a single runnable check
+   that the phase's work is connected through the whole system, not just unit-green.
+   Fail-case test each gate at plan time — inject exactly what it should catch and
+   confirm it goes red; a green gate can bless a bug, and a gate that can't fail isn't
+   a gate.
 8. **Rollback + out-of-scope + known-untestable.** Name them.
 
 State the risk tier up front (touches auth / data / money / security → full

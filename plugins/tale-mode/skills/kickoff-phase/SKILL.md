@@ -66,20 +66,16 @@ time).
 
 Then **prove it by running it, not by reading the diff** (Claude Code: `/verify` to confirm behavior,
 `/run` to boot/drive the live app, whenever runnable — Codex: run the test / drive the app yourself and
-observe). Self-critique; then run the §5 review for the diff: Claude Code → `/code-review` plus
-`/security-review` for anything touching auth/money/secrets/storage; Codex → a **free fresh-context
-sub-agent** review (framed hostile) plus the `codex-security` skills for those surfaces. **Close the
-review loop — never ship the fix delta unreviewed:** fix every P0/P1, **re-review the post-fix delta in
-a fresh frame**, repeat until a fresh pass finds no P0/P1.
+observe). Review per the owner's CLAUDE.md review ladder — default ONE fresh-eyes pass; the full
+battery only for dangerous diffs.
 
 A **cross-model metered** reviewer (Greptile / the CodeRabbit `code-review` skill) is the strongest §5
 pass — **but it is OWNER-TRIGGERED and credit-metered: do NOT auto-run it, comment `@…`, or push-loop
 it (every push to an open PR re-triggers it = real money).** Surface that it's available; let the user
 decide. If they run it, fix every P0/P1, then ask before pushing (batch fixes into one push).
 
-Before declaring done, **emit a DONE/MISSING table** for the gate (one row each: behavior check,
-review, security review, fresh-eyes review, cross-model review (owner-triggered — mark N/A if not run),
-plan progress updated) so a skip shows as a MISSING cell, not a silent omission. **If a behavioral
+Before declaring done, emit a short DONE/MISSING line-up only for the checks the review ladder
+actually required. **If a behavioral
 check can't run yet** (needs external provisioning), record it as a named, owned deferral in the plan's
 progress and treat the chunk as not-done until discharged. Merge only on the user's go-ahead. When done,
 update the plan file's progress with a one-line outcome (commit hash + any drift). Don't start any later

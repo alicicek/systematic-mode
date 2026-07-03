@@ -69,7 +69,7 @@ _twin() { # $1 pair-name  $2 file-a  $3 file-b  $4 phrase   (globals: ok() evals
 KC="$PLUG/commands/kickoff-phase.md"; KS="$PLUG/skills/kickoff-phase/SKILL.md"
 for p in "interview SHARP" "the code is ground truth; the plan is a snapshot" \
          "DECIDE and proceed" "recommend changing the plan" "owner-triggered" "push-loop" \
-         "DONE/MISSING table" "re-review the post-fix delta" "named, owned deferral" \
+         "DONE/MISSING line-up" "default ONE fresh-eyes pass" "named, owned deferral" \
          "prove it by running it, not by reading the diff"; do
   _twin "kickoff" "$KC" "$KS" "$p"
 done
@@ -77,7 +77,9 @@ PC="$PLUG/commands/plan-phase.md"; PS="$PLUG/skills/plan-phase/SKILL.md"
 for p in "Decisions with receipts" "my judgment — rationale" \
          "Never inscribe a constraint nobody gave you" "recommend changing the plan" \
          "Adversarial review — fresh eyes, looped" "independently-shippable phases" \
-         "Engineering alternative" "Rollback + out-of-scope + known-untestable"; do
+         "Engineering alternative" "Rollback + out-of-scope + known-untestable" \
+         "ONE at a time, each with a recommended answer" \
+         "ends with ONE end-to-end proof"; do
   _twin "plan" "$PC" "$PS" "$p"
 done
 
